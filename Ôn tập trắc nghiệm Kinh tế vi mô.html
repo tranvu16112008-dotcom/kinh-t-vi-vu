@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ôn tập trắc nghiệm Kinh tế vi mô</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--tx:#1d2433;--mu:#667085;--bd:#d9dde7;--pr:#2f5bea;--ok:#1f9d55;--okb:#e3f6ea;--no:#d92d3a;--nob:#fde8ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141824;--card:#1e2433;--tx:#e8ebf3;--mu:#98a2b8;--bd:#333c52;--pr:#6c8cff;--ok:#4cc884;--okb:#173326;--no:#ff6b78;--nob:#3a1d22}}
+:root[data-theme="dark"]{--bg:#141824;--card:#1e2433;--tx:#e8ebf3;--mu:#98a2b8;--bd:#333c52;--pr:#6c8cff;--ok:#4cc884;--okb:#173326;--no:#ff6b78;--nob:#3a1d22}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 14px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.g label{display:flex;gap:8px;align-items:center;border:1px solid var(--bd);border-radius:10px;padding:10px;cursor:pointer}
+.g label:has(input:checked){border-color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,transparent)}
+.g small{color:var(--mu);margin-left:auto}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 14px}
+button.p{background:var(--pr);border-color:var(--pr);color:#fff;font-weight:600;width:100%;padding:14px;margin-top:12px}
+.r{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mu);font-size:14px;margin-bottom:6px}
+.bar{height:6px;background:var(--bd);border-radius:9px;overflow:hidden;margin-bottom:14px}.bar i{display:block;height:100%;background:var(--pr);transition:width .2s}
+.q{font-size:18px;font-weight:600;margin:0 0 14px}
+.o{display:block;width:100%;text-align:left;margin-bottom:8px;padding:12px;display:flex;gap:10px}
+.o b{min-width:20px}
+.o.ok{background:var(--okb);border-color:var(--ok)}.o.no{background:var(--nob);border-color:var(--no)}
+.o:disabled{cursor:default;color:var(--tx);opacity:1}
+.sc{font-weight:700}.sc .a{color:var(--ok)}.sc .b{color:var(--no)}
+textarea{width:100%;min-height:110px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px;font:14px/1.4 inherit}
+details summary{cursor:pointer;font-weight:600}
+.m{color:var(--mu);font-size:14px}.hide{display:none}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>📘 Ôn tập trắc nghiệm Kinh tế vi mô</h1>
+
+<div id="setup">
+ <div class="c">
+  <div class="r" style="margin:0 0 10px;justify-content:space-between;align-items:center">
+   <b>Chọn chương ôn tập</b><button id="all" type="button">Chọn / bỏ tất cả</button>
+  </div>
+  <div class="g" id="chs"></div>
+  <div class="m" id="cnt" style="margin-top:10px"></div>
+  <button class="p" id="start" type="button">Bắt đầu bài làm mới (Xáo trộn)</button>
+ </div>
+ <div class="c">
+  <details>
+   <summary>➕ Nạp toàn bộ câu hỏi từ file PDF</summary>
+   <p class="m">Mở file PDF, bôi đen và copy toàn bộ nội dung, dán vào ô dưới. Trang web tự nhận diện “CHƯƠNG n”, câu hỏi, 4 đáp án và “Đáp án”. Dữ liệu được lưu lại trên trình duyệt của bạn.</p>
+   <textarea id="paste" placeholder="Dán nội dung PDF tại đây..."></textarea>
+   <div class="r"><button id="imp" type="button">Nạp câu hỏi</button><button id="rst" type="button">Về câu hỏi mẫu</button></div>
+   <div class="m" id="msg" style="margin-top:8px"></div>
+  </details>
+ </div>
+</div>
+
+<div id="quiz" class="hide">
+ <div class="top"><span id="pos"></span><span class="sc">✔ <span class="a" id="sa">0</span> · ✘ <span class="b" id="sb">0</span></span></div>
+ <div class="bar"><i id="pb"></i></div>
+ <div class="c">
+  <div class="m" id="chl"></div>
+  <p class="q" id="qt"></p>
+  <div id="ops"></div>
+  <div class="r"><button id="prev" type="button">← Câu trước</button><button id="next" type="button" class="p" style="width:auto;margin:0;flex:1">Câu tiếp →</button></div>
+ </div>
+ <button id="home" type="button">⟵ Về màn hình chọn chương</button>
+</div>
+
+<div id="done" class="hide">
+ <div class="c" style="text-align:center">
+  <h2 style="margin-top:0">Hoàn thành!</h2>
+  <p id="res" style="font-size:18px"></p>
+  <button class="p" id="again" type="button">Làm bài mới (Xáo trộn)</button>
+  <div class="r" style="justify-content:center"><button id="home2" type="button">Chọn lại chương</button></div>
+ </div>
+</div>
+</div>
+
+<script>
+// Câu hỏi mẫu: [chương, câu hỏi, [A,B,C,D], chỉ số đáp án đúng]
+var SAMPLE=[
+[1,"Các chủ thể chính trong nền kinh tế bao gồm:",["Cá nhân, gia đình, doanh nghiệp.","Chính phủ, cá nhân, hộ gia đình.","Hộ gia đình, doanh nghiệp, Chính phủ.","Chỉ có doanh nghiệp và Chính phủ."],2],
+[1,"Cơ hội lựa chọn tốt nhất bị bỏ qua khi đưa ra quyết định kinh tế được gọi là:",["Chi phí cơ hội.","Lợi nhuận.","Thu nhập khả dụng.","Giá cả thị trường."],0],
+[1,"Nếu một quốc gia có tỷ lệ thất nghiệp cao, nền kinh tế hoạt động ở đâu trên đường giới hạn khả năng sản xuất?",["Bên trong đường giới hạn khả năng sản xuất","Trên đường giới hạn khả năng sản xuất","Ngoài đường giới hạn khả năng sản xuất","Không liên quan"],0],
+[1,"Đường giới hạn khả năng sản xuất dịch chuyển ra phía ngoài khi?",["Giảm sản lượng của hàng hóa dịch vụ xã hội ít tiêu dùng","Gia tăng nguồn lực sản xuất hoặc cải tiến công nghệ","Loại bỏ những ngành công nghiệp không quan trọng","Tăng giá bán hàng hóa và dịch vụ"],1],
+[2,"Sự gia tăng cầu của một hàng hóa (đường cầu dịch chuyển sang phải) sẽ có xu hướng làm",["Giảm đồng thời giá và sản lượng cân bằng.","Tăng giá cân bằng và giảm lượng cân bằng.","Giảm giá cân bằng và tăng lượng cân bằng.","Tăng đồng thời giá và sản lượng cân bằng."],3],
+[2,"Nếu sự gia tăng thu nhập của người tiêu dùng làm giảm cầu của hàng hóa X thì có thể nhận định hàng hóa X là mặt hàng:",["Thông thường.","Cấp thấp.","Xa xỉ.","Thiết yếu."],1],
+[2,"Nếu giá của một hàng hóa cao hơn mức giá cân bằng, thì có tình trạng ___ và giá sẽ có xu hướng ___",["thiếu hụt, giảm.","thặng dư, tăng.","thặng dư, giảm.","thiếu hụt, tăng."],2],
+[2,"Chính phủ áp dụng giá trần đối với xăng (mức giá bán tối đa thấp hơn giá cân bằng). Trên thị trường xăng sẽ xảy ra điều gì?",["Thị trường cân bằng ngay lập tức vì giá rẻ hơn, người dân mua được nhiều hơn.","Xuất hiện tình trạng khan hiếm, có thể dẫn tới xếp hàng dài hoặc bán theo định mức.","Xuất hiện dư thừa xăng dầu do các doanh nghiệp đổ xô sản xuất nhiều hơn mức cầu.","Không có tác động gì vì giá trần và giá cân bằng là như nhau."],1],
+[3,"Một giả định quan trọng trong lý thuyết hành vi người tiêu dùng là gì?",["Người tiêu dùng luôn hành động theo cảm xúc.","Người tiêu dùng luôn muốn giảm tiêu dùng.","Người tiêu dùng có ngân sách giới hạn và cố gắng tối đa hóa lợi ích.","Người tiêu dùng chỉ quan tâm đến giá cả mà không quan tâm đến sở thích."],2],
+[3,"Đường bàng quan biểu thị tất cả những phối hợp tiêu dùng giữa hai loại sản phẩm mà người tiêu dùng",["đạt được mức lợi ích như nhau.","đạt được mức lợi ích giảm dần.","đạt được mức lợi ích tăng dần.","sử dụng hết số tiền mà mình có."],0],
+[3,"Điểm tiêu dùng tối ưu phải thỏa mãn:",["Nằm trên đường bàng quan cao nhất.","Đường bàng quan cắt đường ngân sách.","Đường bàng quan tiếp xúc đường ngân sách.","Nằm ngoài đường ngân sách."],2],
+[3,"Khi thu nhập của người tiêu dùng tăng lên, đường ngân sách sẽ:",["Dịch chuyển ra ngoài (sang phải) nhưng vẫn song song với đường cũ.","Dịch chuyển vào trong (sang trái) nhưng vẫn song song với đường cũ.","Không thay đổi.","Xoay quanh một điểm."],0],
+[4,"Hàm sản xuất biểu diễn mối quan hệ giữa _______",["chi phí sản xuất và doanh thu","đầu vào và đầu ra của quá trình sản xuất","số lượng lao động và tiền lương","giá bán sản phẩm và lợi nhuận"],1],
+[4,"Tổng doanh thu (TR) của một doanh nghiệp được tính bằng công thức _______",["TR = P × Q","TR = TC - P","TR = MC × MR","TR = AVC × Q"],0],
+[4,"Khi doanh nghiệp tăng gấp đôi đầu vào nhưng sản lượng tăng hơn gấp đôi, doanh nghiệp đang trải qua _______",["hiệu suất giảm theo quy mô.","hiệu suất không đổi theo quy mô.","hiệu suất tăng theo quy mô.","không thể xác định."],2],
+[4,"Một doanh nghiệp có tổng chi phí cố định (FC) bằng 500 và tổng chi phí biến đổi (VC) là 20Q. Khi sản lượng bằng 10, chi phí trung bình (ATC) là ______",["50","20","70","30"],2],
+[5,"Điều nào sau đây là đặc điểm của thị trường cạnh tranh hoàn hảo?",["Có nhiều người bán nhưng chỉ một người mua.","Hàng hóa có tính khác biệt giữa các doanh nghiệp.","Không có rào cản gia nhập hoặc rút lui khỏi thị trường.","Doanh nghiệp có quyền định giá sản phẩm."],2],
+[5,"Trong thị trường cạnh tranh hoàn hảo, đường cầu mà doanh nghiệp đối mặt có dạng ____",["nghiêng xuống từ trái sang phải.","nằm ngang.","thẳng đứng.","cong về phía trục hoành."],1],
+[5,"Trong môi trường cạnh tranh hoàn hảo, người sản xuất sẽ tối đa hóa lợi nhuận khi ____",["giá bằng chi phí trung bình.","giá bằng chi phí biên.","giá lớn hơn chi phí biên.","giá thấp hơn chi phí trung bình."],1],
+[5,"Khi thị trường cạnh tranh hoàn hảo đạt cân bằng dài hạn, các doanh nghiệp ___",["đạt lợi nhuận tối đa.","có lợi nhuận kinh tế âm.","có lợi nhuận kinh tế bằng không.","luôn bị bắt buộc rút lui khỏi thị trường."],2],
+[6,"Cạnh tranh không hoàn hảo khác cạnh tranh hoàn hảo ở điểm ____",["có nhiều người bán hơn.","không có người mua.","doanh nghiệp có quyền định giá.","giá bằng chi phí cận biên."],2],
+[6,"Mục tiêu tối đa hóa lợi nhuận của doanh nghiệp độc quyền thường đạt được khi ___",["doanh thu biên = chi phí biên.","giá = chi phí biên.","tổng chi phí = tổng doanh thu.","giá = chi phí trung bình."],0],
+[6,"Thị trường độc quyền nhóm là thị trường có ___",["một người bán duy nhất.","vô số người bán.","một vài doanh nghiệp lớn chi phối thị trường.","một vài người mua."],2],
+[6,"Một cartel thường không bền vững trong dài hạn vì ___",["có áp lực từ chính phủ.","doanh nghiệp có động lực vi phạm thỏa thuận để tăng thị phần.","không có sản phẩm thay thế.","chi phí cố định cao."],1],
+[7,"Khi mức lương tăng lên, các doanh nghiệp:",["Tăng cầu lao động.","Không thay đổi nhu cầu lao động.","Giảm nhu cầu lao động.","Tăng cung lao động."],2],
+[7,"Nếu mức lương cao hơn mức lương cân bằng, thị trường sẽ xảy ra:",["Thiếu hụt lao động.","Dư thừa lao động.","Tăng năng suất.","Tăng cầu lao động."],1],
+[7,"Ngành có điều kiện làm việc nguy hiểm thường có mức lương:",["Thấp hơn tiền lương cân bằng vì không ai muốn làm.","Thấp hơn tiền lương cân bằng vì doanh nghiệp không muốn trả thêm trợ cấp.","Cao hơn tiền lương cân bằng để bù đắp rủi ro.","Cao hơn tiền lương cân bằng do có trợ cấp của Chính phủ."],2],
+[7,"Giả sử công nghệ mới làm năng suất lao động tăng mạnh, điều này ảnh hưởng như thế nào đến cân bằng thị trường lao động?",["Làm giảm cầu lao động.","Làm dịch chuyển đường cầu lao động sang phải.","Làm cung lao động giảm.","Không ảnh hưởng gì đến cầu lao động."],1],
+[8,"Hiệu quả Pareto xảy ra khi:",["Không thể cải thiện phúc lợi của một người mà không làm giảm phúc lợi của người khác.","Tất cả mọi người đều có mức lợi ích tối đa.","Chính phủ can thiệp để phân phối nguồn lực công bằng.","Thị trường độc quyền hoạt động hiệu quả."],0],
+[8,"Điều kiện nào sau đây KHÔNG phải là điều kiện để một thị trường đạt hiệu quả Pareto?",["Không có rào cản gia nhập và rút lui khỏi thị trường","Giá bằng chi phí cận biên","Chính phủ kiểm soát giá cả và sản lượng","Người tiêu dùng và hãng sản xuất có đầy đủ thông tin"],2],
+[8,"Để giải quyết vấn đề \"kẻ ăn không\", Chính phủ có thể:",["Tư nhân hóa hàng hóa công cộng","Thu thuế để tài trợ cung cấp hàng hóa công cộng","Hạn chế đối tượng được hưởng hàng hóa công cộng","Giảm giá hàng hóa công cộng để tăng lượng tiêu dùng"],1],
+[8,"Thị trường cạnh tranh hoàn hảo đảm bảo hiệu quả Pareto vì:",["Giá cả phản ánh đúng chi phí cận biên của sản xuất","Doanh nghiệp có thể đặt giá cao hơn chi phí sản xuất để thu lợi nhuận","Chính phủ kiểm soát giá để tránh biến động quá mức","Người bán có quyền kiểm soát nguồn cung để tối đa hóa lợi nhuận"],0]
+];
+var $=function(i){return document.getElementById(i)};
+var bank=SAMPLE,KEY="vimo_bank_v1";
+try{var s=localStorage.getItem(KEY);if(s){var p=JSON.parse(s);if(p&&p.length)bank=p}}catch(e){}
+
+var sel={};for(var k=1;k<=8;k++)sel[k]=true;
+function chCount(n){return bank.filter(function(q){return q[0]===n}).length}
+function drawSetup(){
+  var h="";
+  for(var n=1;n<=8;n++){
+    h+='<label><input type="checkbox" data-n="'+n+'"'+(sel[n]?" checked":"")+'> Chương '+n+'<small>'+chCount(n)+'</small></label>';
+  }
+  $("chs").innerHTML=h;
+  var ins=$("chs").querySelectorAll("input");
+  ins.forEach(function(i){i.onchange=function(){sel[i.dataset.n]=i.checked;upd()}});
+  upd();
+}
+function pool(){return bank.filter(function(q){return sel[q[0]]})}
+function upd(){
+  var n=pool().length;
+  $("cnt").textContent="Đã chọn "+n+" / "+bank.length+" câu"+(bank===SAMPLE?" (đang dùng bộ câu mẫu — hãy nạp toàn bộ từ PDF ở bên dưới)":"");
+  $("start").disabled=!n;
+}
+$("all").onclick=function(){
+  var any=Object.keys(sel).some(function(k){return sel[k]});
+  for(var k in sel)sel[k]=!any;drawSetup();
+};
+
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var Q=[],i=0,ok=0,bad=0,ans=[];
+function show(id){["setup","quiz","done"].forEach(function(x){$(x).classList.toggle("hide",x!==id)});window.scrollTo(0,0)}
+
+$("start").onclick=startQuiz;$("again").onclick=startQuiz;
+function startQuiz(){
+  var p=pool();if(!p.length)return;
+  Q=shuf(p).map(function(q){
+    var idx=shuf([0,1,2,3]);
+    return{ch:q[0],t:q[1],o:idx.map(function(k){return q[2][k]}),c:idx.indexOf(q[3])};
+  });
+  i=0;ok=0;bad=0;ans=Q.map(function(){return null});
+  show("quiz");render();
+}
+function render(){
+  var q=Q[i],a=ans[i];
+  $("pos").textContent="Câu "+(i+1)+" / "+Q.length;
+  $("pb").style.width=(i+1)/Q.length*100+"%";
+  $("chl").textContent="Chương "+q.ch;
+  $("qt").textContent=q.t;
+  $("sa").textContent=ok;$("sb").textContent=bad;
+  var h="";
+  q.o.forEach(function(t,k){
+    var cls="";
+    if(a!==null){if(k===q.c)cls=" ok";else if(k===a)cls=" no"}
+    h+='<button type="button" class="o'+cls+'" data-k="'+k+'"'+(a!==null?" disabled":"")+'><b>'+"ABCD"[k]+'.</b><span></span></button>';
+  });
+  $("ops").innerHTML=h;
+  var bs=$("ops").querySelectorAll(".o");
+  bs.forEach(function(b,k){
+    b.lastChild.textContent=q.o[k];
+    b.onclick=function(){
+      if(ans[i]!==null)return;
+      ans[i]=k;if(k===q.c)ok++;else bad++;render();
+    };
+  });
+  $("prev").disabled=i===0;
+  $("next").textContent=i===Q.length-1?"Xem kết quả":"Câu tiếp →";
+}
+$("prev").onclick=function(){if(i>0){i--;render()}};
+$("next").onclick=function(){
+  if(i<Q.length-1){i++;render()}
+  else{
+    var sk=ans.filter(function(x){return x===null}).length;
+    $("res").innerHTML="Đúng <b>"+ok+"</b> / "+Q.length+" câu ("+Math.round(ok/Q.length*100)+"%)<br>Sai: "+bad+(sk?" · Bỏ qua: "+sk:"");
+    show("done");
+  }
+};
+$("home").onclick=$("home2").onclick=function(){show("setup");drawSetup()};
+
+// Phân tích nội dung dán từ PDF
+function parse(txt){
+  var out=[],parts=txt.split(/CH[ƯU]ƠNG\s*(\d+)\s*[:.\-–]/i);
+  var re=/(C[âa]u\s*\d+[\s\S]*?)\n\s*A\.\s*([\s\S]*?)\n\s*B\.\s*([\s\S]*?)\n\s*C\.\s*([\s\S]*?)\n\s*D\.\s*([\s\S]*?)\n\s*Đáp án\s*:?\s*([A-Da-d])\b/g;
+  for(var p=1;p<parts.length;p+=2){
+    var ch=+parts[p],body=parts[p+1],m;
+    var cut=body.search(/B\.\s*Đúng\/sai/i);
+    re.lastIndex=0;
+    while((m=re.exec(body))){
+      var stem=m[1].split(/C[âa]u\s*\d+\s*\.\s*/i).pop();
+      stem=stem.replace(/^C[âa]u\s*\d+\s*/i,"");
+      var f=function(s){return s.replace(/\s+/g," ").trim()};
+      out.push([ch,f(stem),[f(m[2]),f(m[3]),f(m[4]),f(m[5])],"abcd".indexOf(m[6].toLowerCase())]);
+    }
+  }
+  return out;
+}
+$("imp").onclick=function(){
+  var r=parse($("paste").value);
+  if(!r.length){$("msg").textContent="Không nhận diện được câu hỏi nào. Hãy dán nội dung có đủ “CHƯƠNG n”, các đáp án A–D và dòng “Đáp án”.";return}
+  bank=r;
+  try{localStorage.setItem(KEY,JSON.stringify(r))}catch(e){}
+  $("msg").textContent="Đã nạp "+r.length+" câu hỏi.";
+  drawSetup();
+};
+$("rst").onclick=function(){
+  bank=SAMPLE;try{localStorage.removeItem(KEY)}catch(e){}
+  $("msg").textContent="Đã quay về bộ câu mẫu.";drawSetup();
+};
+drawSetup();
+</script>
+</body>
+</html>
